@@ -1,0 +1,24 @@
+# Historical target name preserved from the original mayhemheroes integration (project semblance /
+# target dump) so Mayhem run history stays attached. The command mirrors the old root Mayhemfile
+# (`/dump @@`) exactly, with two additive fixes:
+#   - the binary now lives at /mayhem/dump (new layout) instead of the image root /dump
+#   - project is owner-qualified (savantenvs/semblance) so CI runs land in the org workspace
+#
+# No `filepath:` needed: verified locally that dump_file() (src/dump.c) dispatches purely on the
+# file's CONTENT — it reads the 'MZ' magic word at offset 0 (and, for PE/NE, the secondary magic at
+# the e_lfanew offset) rather than on any argv path/extension. A bare `@@` is correct here, exactly
+# like hh-suite/vigra's content-sniffing targets (see PORTING.md).
+project: savantenvs/semblance
+target: dump
+
+# Canonical two-entry seed directive (docs/seed-corpus.md): the server-accumulated tar plus the
+# per-target committed seeds at mayhem/dump/testsuite. Upstream ships no sample MZ/NE/PE binaries
+# (grep of git history: none were ever committed to this repo), so these are hand-authored minimal
+# MZ (DOS) executables exercising the dumpmz() header+disassembly path — golden.mz is also the
+# known-answer fixture mayhem/test.sh asserts against.
+testsuite:
+  - https://$MAYHEM_DOMAIN/$MAYHEM_PROJECT/$MAYHEM_TARGET/testsuite.tar
+  - file://mayhem/dump/testsuite
+
+cmds:
+  - cmd: /mayhem/dump @@
